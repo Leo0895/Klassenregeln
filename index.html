@@ -90,6 +90,10 @@ ul.say{margin:0;padding-left:18px}ul.say li{margin:6px 0}
 .bar{margin-top:34px}
 .beam .mark:not(.end) b{top:auto;bottom:5vh}
 .beam .bar{margin-top:10vh;margin-bottom:10vh}
+
+.room .st{container-type:inline-size}
+.room .st .nm{display:block;font-size:clamp(10px,calc((100cqw - 2px) / (var(--n) * .62)),14.5px);line-height:1.08}
+@media(max-width:460px){main{padding-left:6px;padding-right:6px}.card:has(.room){padding:12px 8px}.room{grid-template-columns:minmax(0,1fr) 8px minmax(0,1fr);gap:3px}.half{gap:3px}.room .st{min-height:56px;padding:2px 1px}}
 </style></head><body><div id="app"></div><script id="state" type="application/json">{"goal":16,"mid":10,"cur":null,"log":[]}</script><script>
 {
 const CSS=document.getElementById('css').textContent;
@@ -180,22 +184,26 @@ function header(v){
 
 function short(n){const V=/[aeiouyäöü]/i,len=n.length;let best=-1;for(let i=3;i<=len-3;i++)if(!V.test(n[i])&&V.test(n[i+1])&&(best<0||Math.abs(i-len/2)<Math.abs(best-len/2)))best=i;
  if(best<0){if(len<=6)return n;best=Math.ceil(len/2)}return n.slice(0,best)+'­'+n.slice(best)}
+function nameLab(n){let parts=[n];if(n.length>4&&window.innerWidth<560){const V=/[aeiouyäöü]/i,len=n.length,mid=len/2;let best=-1,bs=99;
+  for(let i=2;i<=len-2;i++)if(!V.test(n[i])&&V.test(n[i+1]||'')){const sc=Math.max(i+1,len-i);if(sc<bs||(sc===bs&&Math.abs(i-mid)<Math.abs(best-mid))){best=i;bs=sc}}
+  if(best<0)best=Math.ceil(mid);parts=[n.slice(0,best)+'-',n.slice(best)]}
+ return `<span class="nm" style="--n:${Math.max(4,...parts.map(x=>x.length))}">${parts.map(esc).join('<br>')}</span>`}
 function cell(n,room){const m=L.mode;let cls='',bd='';
  if(m==='regel'){const k=lvl(n);cls=k?'s'+k:'';bd=k||''}else if(m==='lob'){const c=cK(n,'Lob');cls=c?'pos':'';bd=c||''}else{const c=cK(n,m==='mat'?'Material':'Hausaufgabe');cls=c>=3?'s3':c?'s1':'';bd=c||''}
- const lab=room&&window.innerWidth<560&&n.length>6?short(n):n;return `<button type="button" class="st ${cls}" data-n="${esc(n)}" aria-label="${esc(n)}">${esc(lab)}${bd?`<span class="badge">${bd}</span>`:''}${stageOf(n)>=4?`<span class="esc">${stageOf(n)}</span>`:''}</button>`}
+ return `<button type="button" class="st ${cls}" data-n="${esc(n)}" aria-label="${esc(n)}">${room?nameLab(n):esc(n)}${bd?`<span class="badge">${bd}</span>`:''}${stageOf(n)>=4?`<span class="esc">${stageOf(n)}</span>`:''}</button>`}
 function editor(){let rows=[1,2,3,4],cols=[1,2,3,4],sides=['L','R'];if(L.flip){rows=rows.reverse();cols=cols.reverse();sides=['R','L']}
  const sk=seatSel&&seatSel.key;
- const half=s=>`<div class="half">${rows.map(r=>cols.map(c=>{const k=s+r+c,n=L.seats[k]&&L.names.includes(L.seats[k])?L.seats[k]:'';const lab=n&&window.innerWidth<560&&n.length>6?short(n):n;
-  return `<button type="button" class="st${n?'':' empty'}${sk===k?' sel':''}" data-seat="${k}" data-sn="${esc(n)}" aria-label="${n?esc(n):'freier Platz'}">${esc(lab)}</button>`}).join('')).join('')}</div>`;
+ const half=s=>`<div class="half">${rows.map(r=>cols.map(c=>{const k=s+r+c,n=L.seats[k]&&L.names.includes(L.seats[k])?L.seats[k]:'';
+  return `<button type="button" class="st${n?'':' empty'}${sk===k?' sel':''}" data-seat="${k}" data-sn="${esc(n)}" aria-label="${n?esc(n):'freier Platz'}">${n?nameLab(n):''}</button>`}).join('')).join('')}</div>`;
  const seated=new Set(Object.values(L.seats)),rest=L.names.filter(n=>!seated.has(n)).sort((a,b)=>a.localeCompare(b,'de'));
  return `<div class="tools"><span class="mute">Ziehen oder antippen und dann das Ziel antippen. Ein besetzter Platz wird getauscht.</span><button type="button" class="primary" id="seatdone">Fertig</button></div>
  <div class="room edit">${L.flip?'':'<div class="board">Tafel</div>'}${half(sides[0])}<div></div>${half(sides[1])}${L.flip?'<div class="board" style="margin-top:6px">Tafel</div>':''}</div>
- <h3 class="mute" style="margin:14px 0 6px;font:600 14px Barlow">Ohne Sitzplatz – hierher ziehen zum Entfernen</h3><div class="list pool edit" id="pool" data-seat="pool" data-sn="">${rest.map(n=>`<button type="button" class="st${sk==='pool'&&seatSel.n===n?' sel':''}" data-seat="pool" data-sn="${esc(n)}">${esc(n)}</button>`).join('')||'<span class="mute" style="padding:8px">Alle haben einen Platz.</span>'}</div>`}
+ <h3 class="mute" style="margin:14px 0 6px;font:600 14px Barlow,system-ui,sans-serif">Ohne Sitzplatz – hierher ziehen zum Entfernen</h3><div class="list pool edit" id="pool" data-seat="pool" data-sn="">${rest.map(n=>`<button type="button" class="st${sk==='pool'&&seatSel.n===n?' sel':''}" data-seat="pool" data-sn="${esc(n)}">${esc(n)}</button>`).join('')||'<span class="mute" style="padding:8px">Alle haben einen Platz.</span>'}</div>`}
 function grid(){if(seatEdit)return editor();const seated=new Set(Object.values(L.seats));
  if(L.view==='raum'&&seated.size){let rows=[1,2,3,4],cols=[1,2,3,4],sides=['L','R'];if(L.flip){rows=rows.reverse();cols=cols.reverse();sides=['R','L']}
   const half=s=>`<div class="half">${rows.map(r=>cols.map(c=>{const n=L.seats[s+r+c];return n&&L.names.includes(n)?cell(n,true):'<button type="button" class="st empty" disabled aria-hidden="true"></button>'}).join('')).join('')}</div>`;
   const rest=L.names.filter(n=>!seated.has(n));
-  return `<div class="room">${L.flip?'':'<div class="board">Tafel</div>'}${half(sides[0])}<div></div>${half(sides[1])}${L.flip?'<div class="board" style="margin-top:6px">Tafel</div>':''}</div>${rest.length?`<h3 class="mute" style="margin:14px 0 6px;font:600 14px Barlow">Ohne Sitzplatz</h3><div class="list">${rest.map(cell).join('')}</div>`:''}`}
+  return `<div class="room">${L.flip?'':'<div class="board">Tafel</div>'}${half(sides[0])}<div></div>${half(sides[1])}${L.flip?'<div class="board" style="margin-top:6px">Tafel</div>':''}</div>${rest.length?`<h3 class="mute" style="margin:14px 0 6px;font:600 14px Barlow,system-ui,sans-serif">Ohne Sitzplatz</h3><div class="list">${rest.map(cell).join('')}</div>`:''}`}
  return `<div class="list">${L.names.slice().sort((a,b)=>a.localeCompare(b,'de')).map(cell).join('')}</div>`}
 function stunde(){
  if(!L.names.length)return `<section class="card"><h2>Klassenliste fehlt</h2><p>Lade einmal deine Start- oder Sicherungsdatei (Mehr → Sicherung → Wiederherstellen) oder trag die Namen von Hand ein. Sie bleiben nur auf diesem Gerät.</p><div class="row"><button type="button" class="primary" data-goto="mehr">Zu „Mehr“</button></div></section>`;
