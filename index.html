@@ -85,6 +85,11 @@ ul.say{margin:0;padding-left:18px}ul.say li{margin:6px 0}
 @media(max-width:600px){.beam{grid-template-columns:1fr;justify-items:center;text-align:center}.beam .amp{grid-auto-flow:column}.beam .amp i{width:11vh;height:11vh}.beam .bar{width:80vw}}
 @media(min-width:700px){.st{min-height:58px;font-size:15px}}
 @media(max-height:520px){header{position:static;padding:6px 12px}.hd h1{font-size:20px;display:flex;align-items:baseline;gap:10px}.hd small{display:inline}.mini button{width:30px;min-height:30px}.hd>button{min-height:36px}.modes{position:static;padding:0 0 6px}.modes button{min-height:36px}.tools{margin-bottom:4px;justify-content:flex-end}.tools>.mute{display:none}.tools>span button,.tools>button{min-height:36px}.board{margin:0 30% 4px;padding:1px;font-size:12px}.st,.list .st{min-height:35px}.modes button{min-height:34px}.room{gap:3px}.half{gap:3px}nav{padding:2px 6px calc(2px + env(safe-area-inset-bottom))}nav button{min-height:40px;flex-direction:row;gap:6px}nav button svg{width:20px;height:20px}nav .cnt{top:2px;left:auto;right:8px}main{padding-top:8px;padding-bottom:calc(56px + env(safe-area-inset-bottom))}.sheet{max-height:92vh;overflow:auto;padding-top:10px}.sheet .grid{grid-template-columns:repeat(4,minmax(0,1fr))}.sheet .grid button{min-height:44px}.sheet h2{font-size:20px}}
+
+.mark:not(.end) b{top:auto;bottom:24px}
+.bar{margin-top:34px}
+.beam .mark:not(.end) b{top:auto;bottom:5vh}
+.beam .bar{margin-top:10vh;margin-bottom:10vh}
 </style></head><body><div id="app"></div><script id="state" type="application/json">{"goal":16,"mid":10,"cur":null,"log":[]}</script><script>
 {
 const CSS=document.getElementById('css').textContent;
