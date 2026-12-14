@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#1f3d2c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Klasse 9e"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="manifest" href="./manifest.webmanifest"><title>Klassenführung 9e</title><meta name="claude:search" content="Klassenführungs-App für eine Lehrkraft, fürs Handy gebaut: Stundenmodus mit Sitzplan-Raster, in dem Regelverstöße, fehlendes Material, Hausaufgaben und Lob mit einem Tippen notiert werden, automatisch erzeugte Folgeaufgaben mit Elternnachricht-Vorlagen, Klassenübersicht, Vertrauenskonto mit Ampel und Beamer-Ansicht sowie Spickzettel und Backup. Grüne Tafelfarben, große Tasten, Navigation unten."><style id="css">
+:root{color-scheme:light dark;--bg:light-dark(#eef1ec,#0f1713);--card:light-dark(#fff,#18231d);--ink:light-dark(#16211b,#e7ede9);--mute:light-dark(#59675e,#9db0a5);--line:light-dark(#d4dcd6,#2b3a32);--board:#1f3d2c;--chalk:#f1f5ef;--g:#2e9d55;--y:#e8b20e;--r:#d9432b;--soft:light-dark(#e2e8e3,#24322a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+button:disabled{opacity:.45}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--board);color:var(--chalk);padding:calc(10px + env(safe-area-inset-top)) 16px 12px;position:sticky;top:0;z-index:5}
+.hd{display:flex;align-items:center;gap:8px;max-width:900px;margin:0 auto}.hd h1{font-size:24px;flex:1;overflow:hidden}.hd small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hd>button,.mini{flex:none}.hd>button{padding:0 10px}.hd small{display:block;font:14px Barlow,sans-serif;color:#cfe0d4}
+.mini{display:flex;gap:6px}.mini button{width:38px;min-height:38px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:#2b2b2b}
+.mini button.r.on{background:var(--r)}.mini button.y.on{background:var(--y)}.mini button.g.on{background:var(--g)}
+header .ghost{background:transparent;color:var(--chalk);border-color:rgba(255,255,255,.4)}
+main{max-width:900px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:6}
+nav button{border:0;background:transparent;min-height:54px;font-size:13px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;padding:0}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--board)}@media (prefers-color-scheme:dark){nav button.on{color:#7fd39c}}:root[data-theme=dark] nav button.on{color:#7fd39c}:root[data-theme=light] nav button.on{color:var(--board)}
+nav .cnt{position:absolute;top:4px;left:calc(50% + 6px);background:var(--r);color:#fff;font-size:11px;border-radius:9px;padding:0 5px;line-height:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h2{font-size:22px;margin-bottom:8px}.card h3{font-size:18px;margin:12px 0 6px}
+.mute{color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.primary{background:var(--board);color:var(--chalk);border-color:var(--board);font-weight:600}
+.danger{color:var(--r);border-color:var(--r)}
+.grp td{background:var(--soft);font-weight:600;font-size:14px}.linkbtn{text-align:left}
+.checkbar{display:flex;align-items:center;gap:10px}.checkbar span{flex:1}.checkbar button{flex:none}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.seg button{padding:0 6px;font-weight:600}
+.seg button.on{background:var(--board);color:var(--chalk);border-color:var(--board)}
+.modes{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:4;background:var(--bg);padding:2px 0 10px}
+.modes button.m-regel.on{background:var(--r);border-color:var(--r)}.modes button.m-mat.on,.modes button.m-ha.on{background:#b7791f;border-color:#b7791f}.modes button.m-lob.on{background:var(--g);border-color:var(--g)}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.tools>.mute{flex:1}.tools>button,.tools>span:last-child{flex:none}
+.room{display:grid;grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr);gap:4px}
+.half{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.board{grid-column:1/-1;text-align:center;background:var(--board);color:var(--chalk);border-radius:6px;font-size:13px;padding:3px;margin:2px 18% 6px}
+.st{min-height:50px;padding:2px 3px;font-size:13px;font-weight:600;line-height:1.1;overflow-wrap:anywhere;position:relative;border-radius:9px}
+.room .st{overflow:hidden;overflow-wrap:normal;word-break:normal;-webkit-hyphens:manual;hyphens:manual;font-size:12px;padding:2px 1px}@media(max-width:400px){.room .st{font-size:11.5px}main{padding-left:8px;padding-right:8px}}
+.st.empty{background:transparent;border-style:dashed;opacity:.35}
+.st,.edit,.dragghost{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.edit .st{touch-action:none;cursor:grab}body.dragging,body.dragging *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing!important}.edit .st.empty{opacity:.7}.st.sel{outline:3px solid var(--ink);outline-offset:1px}.pool{min-height:64px;border:2px dashed var(--line);border-radius:12px;padding:6px}.pool.hot,.st.hot{outline:3px solid var(--y)}
+.esc{position:absolute;bottom:2px;left:4px;font-size:10px;font-weight:700;color:#fff;background:#7a1f12;border-radius:6px;padding:0 4px;line-height:14px}
+.dragghost{position:fixed;pointer-events:none;z-index:10;opacity:.92;transform:translate(-50%,-50%) rotate(-3deg);min-width:80px;min-height:44px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}.list .st{min-height:54px;font-size:15px}
+.st.s1{background:light-dark(#fff1bd,#3a3313)}.st.s2{background:light-dark(#ffd2a6,#47301a)}.st.s3{background:var(--r);color:#fff;border-color:var(--r)}.st.pos{background:light-dark(#d5f2de,#173a24)}
+.badge{position:absolute;top:2px;right:4px;font-size:11px;font-weight:700}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.25);max-width:900px;margin:0 auto}
+.sheet .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.sheet .grid button{min-height:52px;font-weight:600}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:6}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.rate button{min-height:70px;font-weight:700;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.2}
+.rate .g{background:var(--g);color:#fff;border-color:var(--g)}.rate .y{background:var(--y);color:#1b1b1b;border-color:var(--y)}.rate .r{background:var(--r);color:#fff;border-color:var(--r)}.rate button small{font-weight:500}
+.rate button.on{outline:3px solid var(--ink);outline-offset:2px}
+.start{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.start button{min-height:80px;font-size:20px;font-weight:700}
+.todo{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.todo:first-of-type{border-top:0}
+.todo .tx{flex:1}.todo b{display:block}.todo .acts{display:flex;flex-direction:column;gap:6px}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--soft);font-size:14px;margin:0 6px 6px 0}
+.chip.w{background:var(--r);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600}
+td.warn{color:var(--r);font-weight:700}td.ok{color:var(--g);font-weight:700}
+.linkbtn{border:0;background:none;padding:0;min-height:36px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.scroll{overflow-x:auto}
+.total{display:flex;align-items:baseline;gap:8px}.total .big{font-size:60px}.total span{font-size:20px;color:var(--mute)}
+.bar{position:relative;height:16px;border-radius:8px;background:var(--soft);margin:14px 0 26px}.bar i{display:block;height:100%;border-radius:8px;background:var(--g)}
+.mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}.mark b{position:absolute;top:24px;transform:translateX(-50%);font-size:13px;font-weight:600;white-space:nowrap}.mark.end b{transform:translateX(-100%)}
+.lights{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lights button{min-height:60px;font-weight:600}
+.lights .on.g{background:var(--g);color:#fff;border-color:var(--g)}.lights .on.y{background:var(--y);color:#1b1b1b;border-color:var(--y)}.lights .on.r{background:var(--r);color:#fff;border-color:var(--r)}
+ol.hist{list-style:none;margin:0;padding:0}ol.hist li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.dots{letter-spacing:2px;font-weight:700}
+details{border-top:1px solid var(--line)}details:first-of-type{border-top:0}details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;list-style:none}details summary::after{content:"+";margin-left:auto;font-size:20px;color:var(--mute)}details[open] summary::after{content:"–"}
+details>div{padding-bottom:12px}
+textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:10px}
+input[type=number],input[type=date],input[type=password]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px}
+label.f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+ul.say{margin:0;padding-left:18px}ul.say li{margin:6px 0}
+.note{background:light-dark(#fff6d8,#2e2a14);border:1px solid light-dark(#ecd98a,#5c5222);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;width:min(560px,92vw);display:flex;align-items:center;gap:10px}
+.toast.show{opacity:1;pointer-events:auto}.toast span{flex:1}.toast button{background:transparent;color:var(--bg);border-color:currentColor;min-height:38px;font-weight:700}
+.beam{position:fixed;inset:0;background:var(--board);color:var(--chalk);display:grid;grid-template-columns:auto 1fr;gap:6vw;align-items:center;padding:6vw;z-index:8}
+.beam .amp{background:#1a1a1a;border-radius:40px;padding:3vh 2.4vh;display:grid;gap:2.4vh}.beam .amp i{display:block;width:16vh;height:16vh;border-radius:50%;background:#3a3a3a}
+.beam .amp i.lr{background:var(--r);box-shadow:0 0 6vh var(--r)}.beam .amp i.ly{background:var(--y);box-shadow:0 0 6vh var(--y)}.beam .amp i.lg{background:var(--g);box-shadow:0 0 6vh var(--g)}
+.beam .big{font-size:min(22vh,18vw)}.beam .lab{font-size:min(5vh,4vw)}.beam .bar{height:4vh;border-radius:2vh;background:rgba(255,255,255,.18)}.beam .bar i{border-radius:2vh}.beam .mark{background:var(--chalk)}.beam .mark b{top:5vh;font-size:min(3.4vh,3vw)}
+.beam>button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;background:transparent;color:var(--chalk);border-color:rgba(255,255,255,.4)}
+@media(max-width:600px){.beam{grid-template-columns:1fr;justify-items:center;text-align:center}.beam .amp{grid-auto-flow:column}.beam .amp i{width:11vh;height:11vh}.beam .bar{width:80vw}}
+@media(min-width:700px){.st{min-height:58px;font-size:15px}}
+@media(max-height:520px){header{position:static;padding:6px 12px}.hd h1{font-size:20px;display:flex;align-items:baseline;gap:10px}.hd small{display:inline}.mini button{width:30px;min-height:30px}.hd>button{min-height:36px}.modes{position:static;padding:0 0 6px}.modes button{min-height:36px}.tools{margin-bottom:4px;justify-content:flex-end}.tools>.mute{display:none}.tools>span button,.tools>button{min-height:36px}.board{margin:0 30% 4px;padding:1px;font-size:12px}.st,.list .st{min-height:35px}.modes button{min-height:34px}.room{gap:3px}.half{gap:3px}nav{padding:2px 6px calc(2px + env(safe-area-inset-bottom))}nav button{min-height:40px;flex-direction:row;gap:6px}nav button svg{width:20px;height:20px}nav .cnt{top:2px;left:auto;right:8px}main{padding-top:8px;padding-bottom:calc(56px + env(safe-area-inset-bottom))}.sheet{max-height:92vh;overflow:auto;padding-top:10px}.sheet .grid{grid-template-columns:repeat(4,minmax(0,1fr))}.sheet .grid button{min-height:44px}.sheet h2{font-size:20px}}
+</style></head><body><div id="app"></div><script id="state" type="application/json">{"goal":16,"mid":10,"cur":null,"log":[]}</script><script>
+{
+const CSS=document.getElementById('css').textContent;
+let S; try{S=JSON.parse(document.getElementById('state').textContent)}catch(e){S={goal:16,mid:10,cur:null,log:[]}}
+const LKEY='strichliste-9e-v1';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function migrate(x){if(!x||typeof x!=='object'||!Array.isArray(x.names))x={names:[],log:[]};
+ if(!Array.isArray(x.log))x.log=[];x.log.forEach((e,i)=>{if(!e.id)e.id='m'+i+'_'+uid()});
+ x.since=x.since||'0';if(!x.lesson||!x.lesson.start)x.lesson=null;
+ x.seats=x.seats&&typeof x.seats==='object'?x.seats:{};x.todos=Array.isArray(x.todos)?x.todos:[];x.notes=x.notes&&typeof x.notes==='object'?x.notes:{};
+ x.mode=x.mode||'regel';x.view=x.view||'raum';x.flip=!!x.flip;x.from=x.from||'';x.tab=x.tab||'stunde';x.summary=x.summary||null;
+ if(!Array.isArray(x.kb)){x.kb=x.todos.filter(t=>t.type==='kb').map(t=>({id:'k'+t.id,t:t.t,n:t.n,why:t.txt.replace(/^Klassenbucheintrag:?\s*/,''),eid:t.eid}))}
+ x.lessons=Array.isArray(x.lessons)?x.lessons:[];x.esc=x.esc&&typeof x.esc==='object'?x.esc:{};x.cfg=Object.assign({s4n:2,s4d:28},x.cfg||{});x.savedAt=+x.savedAt||0;return x}
+let L=null;try{L=JSON.parse(localStorage.getItem(LKEY))}catch(e){}L=migrate(L);
+let storeOk=true; S=L.trust&&typeof L.trust==='object'?L.trust:S; const coreOf=()=>JSON.stringify(Object.assign({},L,{trust:S,tab:0,view:0,mode:0,savedAt:0}));let lastCore=coreOf(); const saveL=()=>{try{L.trust=S;const c=coreOf();if(c!==lastCore){L.savedAt=Date.now();lastCore=c}localStorage.setItem(LKEY,JSON.stringify(L));storeOk=true}catch(e){if(storeOk)toast('Speichern fehlgeschlagen – bitte sofort eine Sicherung erstellen');storeOk=false}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=document.getElementById('app');
+let sheet=null,armed=null,detail=null,editNames=false,pending=null,pwMode=null;
+const p2=n=>String(n).padStart(2,'0');
+const now=()=>{const d=new Date();return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
+const today=()=>now().slice(0,10);
+const fmtD=t=>{const[y,m,d]=t.slice(0,10).split('-');return `${d}.${m}.${y}`};
+const fmt=t=>{const[y,m,d]=t.slice(0,10).split('-');return `${d}.${m}. ${t.slice(11,16)}`};
+const FACH={E:'Englisch',PB:'PB'},FACHU={E:'im Englischunterricht',PB:'im Unterricht in Politischer Bildung'};
+const RULES=[['Reinrufen',1],['Herumlaufen',1],['Handy',1],['Trinken',1],['Spind',1],['Andere Fächer',1],['Ton',1],['Werfen',2]];
+const LABEL={Reinrufen:'Reden ohne Meldung',Herumlaufen:'Aufstehen und Herumlaufen',Handy:'Handynutzung im Unterricht',Trinken:'Flasche auffüllen während der Stunde (Frage oder Verlassen des Raums)',Spind:'Spindgang nach Stundenbeginn','Andere Fächer':'Bearbeiten von Aufgaben anderer Fächer',Ton:'respektloser Ton gegenüber der Lehrkraft',Werfen:'Werfen von Gegenständen',Material:'Material fehlt',Hausaufgabe:'Hausaufgabe fehlt',Lob:'Lob'};
+const SHORT={Reinrufen:'Reinrufen',Herumlaufen:'Herumlaufen',Handy:'Handy',Trinken:'Flasche auffüllen',Spind:'Spindgang','Andere Fächer':'Andere Fächer',Ton:'Respektloser Ton',Werfen:'Werfen'};
+const MODES=[['regel','Regeln','Regeln'],['mat','Material','Material'],['ha','HA','Hausaufgabe'],['lob','Lob','Lob']];
+const STUFE={1:'Stufe 1 – ermahnen, notieren',2:'Stufe 2 – Gespräch nach der Stunde',3:'Stufe 3 – Klassenbuch + Eltern'};
+const catOf=k=>k==='Material'?'mat':k==='Hausaufgabe'?'ha':k==='Lob'?'lob':'regel';
+const inR=e=>!L.from||e.t>=L.from;
+const cK=(n,k)=>L.log.filter(e=>e.n===n&&e.k===k&&inR(e)).length;
+const cC=(n,c)=>L.log.filter(e=>e.n===n&&catOf(e.k)===c&&inR(e)).length;
+function lvl(n){let v=0;for(const e of L.log)if(e.n===n&&e.t>=L.since&&catOf(e.k)==='regel'){const w=(RULES.find(r=>r[0]===e.k)||[0,1])[1];v=Math.max(v+1,w)}return Math.min(3,v)}
+const total=()=>S.log.reduce((s,e)=>s+(+e.p||0),0);
+const openTodos=()=>L.todos.filter(t=>!t.done);
+const view=()=>{const h=location.hash.slice(1);return h||L.tab||'stunde'};
+const go=v=>{sheet=null;detail=null;armed=null;location.hash=v};
+
+function toast(t,undo){let e=document.querySelector('.toast');if(!e){e=document.createElement('div');e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}
+ e.textContent='';const s=document.createElement('span');s.textContent=t;e.appendChild(s);
+ if(undo){const b=document.createElement('button');b.type='button';b.textContent='Rückgängig';b.onclick=()=>{undo();e.classList.remove('show')};e.appendChild(b)}
+ e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),undo?5000:2600)}
+
+function pub(){saveL()}
+/* ---------- Einträge ---------- */
+function mailRegel(n){const es=L.log.filter(e=>e.n===n&&e.t>=L.since&&catOf(e.k)==='regel');const f=(L.lesson&&FACHU[L.lesson.fach])||'im Unterricht';
+ return {s:`Information zu ${n} – Klasse 9e`,b:`Liebe Eltern von ${n},\n\nich möchte Sie darüber informieren, dass ${n} am ${fmtD(now())} ${f} mehrfach gegen unsere Klassenregeln verstoßen hat:\n\n${es.map(e=>`- ${e.t.slice(11,16)} Uhr: ${LABEL[e.k]||e.k}`).join('\n')}\n\nNach den Regeln, über die ich Sie mit dem Elternbrief informiert habe, folgen darauf ein Eintrag ins Klassenbuch und diese Nachricht an Sie. Bitte sprechen Sie mit ${n} darüber.\n\nWenn Sie Fragen haben, melden Sie sich gern bei mir.\n\nMit freundlichen Grüßen\nL. Rapp\nKlassenlehrer der 9e`}}
+function mailCount(n,k,c){const ds=L.log.filter(e=>e.n===n&&e.k===k&&inR(e)).map(e=>'- '+fmtD(e.t)).join('\n');
+ const what=k==='Material'?`${n} zum ${c}. Mal ohne vollständiges Material (z. B. ohne eigenes Buch) im Unterricht war`:`${n} zum ${c}. Mal die Hausaufgaben nicht erledigt hat`;
+ return {s:`Information zu ${n} – Klasse 9e`,b:`Liebe Eltern von ${n},\n\nich möchte Sie darüber informieren, dass ${what}:\n\n${ds}\n\nNach den Regeln, über die ich Sie mit dem Elternbrief informiert habe, folgen darauf ein Eintrag ins Klassenbuch und diese Nachricht an Sie.${k==='Hausaufgabe'?' Die fehlende Hausaufgabe muss bis zur nächsten Stunde nachgeholt werden.':''} Bitte achten Sie darauf, dass ${n} ${k==='Material'?'jeden Tag vollständiges Material dabeihat':'die Hausaufgaben regelmäßig erledigt'}.\n\nMit freundlichen Grüßen\nL. Rapp\nKlassenlehrer der 9e`}}
+function add(n,k){const cat=catOf(k),pl=cat==='regel'?lvl(n):0;const e={id:uid(),t:now(),n,k,c:L.lesson?L.lesson.fach:''};L.log.push(e);const made=[];
+ const todo=(type,txt,mail)=>{L.todos.push({id:uid(),eid:e.id,t:e.t,n,type,txt,mail:mail||null,done:false});made.push(txt)};
+ const kbAdd=why=>{L.kb.push({id:uid(),t:e.t,n,why,eid:e.id});todo('kb','Klassenbucheintrag: '+why);
+  const E=L.esc[n]||(L.esc[n]={stage:0,hist:[]}),since=Date.now()-L.cfg.s4d*864e5,recent=L.kb.filter(x=>x.n===n&&new Date(x.t.replace(' ','T')).getTime()>=since).length;
+  if(E.stage<4&&recent>=L.cfg.s4n){E.stage=4;E.hist.push({t:e.t,stage:4,why:`${recent} Klassenbucheinträge in ${L.cfg.s4d} Tagen`,eid:e.id});todo('eg','Elterngespräch + schriftliche Vereinbarung (Stufe 4)')}
+  else if(E.stage===4){E.stage=5;E.hist.push({t:e.t,stage:5,why:'weiterer Klassenbucheintrag nach Stufe 4',eid:e.id});todo('kk','Klassenkonferenz beantragen (Stufe 5)')}};
+ if(cat==='regel'){const l=lvl(n);
+  if(l>=2&&pl<2)todo('talk','Gespräch nach der Stunde');
+  if(l>=3&&pl<3){kbAdd('Stufe 3 im Unterricht');todo('mail','Elternnachricht (Stufe 3)',mailRegel(n))}
+  if(k==='Handy'&&cK(n,'Handy')>=2)todo('sek','Handy ins Sekretariat – Abholung durch Eltern');
+  if(k==='Werfen')todo('wg','Wiedergutmachung: aufheben und entschuldigen')}
+ else if(cat==='mat'||cat==='ha'){const c=cK(n,k);if(c>0&&c%3===0){kbAdd(`${LABEL[k]}, ${c}. Mal`);todo('mail',`Elternnachricht (${LABEL[k]}, ${c}. Mal)`,mailCount(n,k,c))}}
+ saveL();
+ let msg=cat==='regel'?`${n}: ${STUFE[lvl(n)]}`:cat==='lob'?`${n}: Lob notiert`:`${n}: ${LABEL[k]} – ${cK(n,k)}. Mal`;
+ if(made.length)msg+=` · ${made.length} Aufgabe${made.length>1?'n':''}`;
+ render();toast(msg,()=>{removeEntry(e.id);render()})}
+function removeEntry(id){L.log=L.log.filter(e=>e.id!==id);L.todos=L.todos.filter(t=>t.eid!==id);L.kb=L.kb.filter(k=>k.eid!==id);
+ Object.values(L.esc).forEach(E=>{const h=E.hist.filter(x=>x.eid!==id);if(h.length!==E.hist.length){E.hist=h;E.stage=h.length?h[h.length-1].stage:0}});saveL()}
+const kbOf=n=>L.kb.filter(k=>k.n===n);const stageOf=n=>(L.esc[n]&&L.esc[n].stage)||0;
+function setStage(n,stage,why){const E=L.esc[n]||(L.esc[n]={stage:0,hist:[]});E.stage=stage;E.hist.push({t:now(),stage,why});saveL()}
+let seatEdit=false,seatSel=null,dragEnd=false,kview='s',lessonSel=null;
+function seatsText(){const r=[1,2,3,4].map(i=>`Reihe ${i}:  ${[1,2,3,4].map(c=>L.seats['L'+i+c]||'–').join(', ')}   |   ${[1,2,3,4].map(c=>L.seats['R'+i+c]||'–').join(', ')}`);return 'Sitzplan 9e (Tafel vorne, Reihe 1 = vorne)\n'+r.join('\n')}
+function moveSeat(src,dst){if(!src||!src.n)return;if(src.key===dst.key&&src.key!=='pool'){seatSel=null;render();return}const prev=JSON.stringify(L.seats);
+ if(dst.key==='pool'){if(src.key==='pool'){seatSel=null;render();return}delete L.seats[src.key]}
+ else{const other=L.seats[dst.key];L.seats[dst.key]=src.n;if(src.key!=='pool'){if(other)L.seats[src.key]=other;else delete L.seats[src.key]}}
+ seatSel=null;saveL();render();toast(dst.key==='pool'?`${src.n} hat keinen Platz mehr`:`${src.n} umgesetzt`,()=>{L.seats=JSON.parse(prev);saveL();render()})}
+
+/* ---------- Ansichten ---------- */
+const ICON={stunde:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',aufgaben:'<svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>',klasse:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.8 3.5 6"/></svg>',konto:'<svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="17" r="1.6"/></svg>',mehr:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'};
+function nav(v){const o=openTodos().length;return `<nav aria-label="Bereiche">${[['stunde','Stunde'],['aufgaben','Aufgaben'],['klasse','Klasse'],['konto','Konto'],['mehr','Mehr']].map(([k,l])=>`<button type="button" data-tab="${k}" class="${v===k?'on':''}" ${v===k?'aria-current="page"':''}>${ICON[k]}${l}${k==='aufgaben'&&o?`<span class="cnt">${o}</span>`:''}</button>`).join('')}</nav>`}
+const LAB={2:['g','Grün','2 Punkte'],1:['y','Gelb','1 Punkt'],0:['r','Rot','0 Punkte']};
+function mini(){return `<div class="mini" aria-label="Ampel">${[0,1,2].map(p=>`<button type="button" class="${LAB[p][0]}${S.cur===p?' on':''}" data-amp="${p}" aria-label="Ampel ${LAB[p][1]}"></button>`).join('')}</div>`}
+function header(v){
+ if(v==='stunde'&&L.lesson)return `<header><div class="hd"><h1>${esc(FACH[L.lesson.fach]||'')}<small>seit ${esc(L.lesson.start.slice(11,16))} · ${(c=>c+(c===1?' Eintrag':' Einträge'))(L.log.filter(e=>e.t>=L.lesson.start).length)}</small></h1>${mini()}<button type="button" class="ghost" id="end">Beenden</button></div></header>`;
+ const T={stunde:'Stunde',aufgaben:'Aufgaben',klasse:'Klasse',konto:'Vertrauenskonto',mehr:'Mehr'}[v]||'';
+ return `<header><div class="hd"><h1>${T}<small>Klassenführung 9e</small></h1>${v==='konto'?mini():''}</div></header>`}
+
+function short(n){const V=/[aeiouyäöü]/i,len=n.length;let best=-1;for(let i=3;i<=len-3;i++)if(!V.test(n[i])&&V.test(n[i+1])&&(best<0||Math.abs(i-len/2)<Math.abs(best-len/2)))best=i;
+ if(best<0){if(len<=6)return n;best=Math.ceil(len/2)}return n.slice(0,best)+'­'+n.slice(best)}
+function cell(n,room){const m=L.mode;let cls='',bd='';
+ if(m==='regel'){const k=lvl(n);cls=k?'s'+k:'';bd=k||''}else if(m==='lob'){const c=cK(n,'Lob');cls=c?'pos':'';bd=c||''}else{const c=cK(n,m==='mat'?'Material':'Hausaufgabe');cls=c>=3?'s3':c?'s1':'';bd=c||''}
+ const lab=room&&window.innerWidth<560&&n.length>6?short(n):n;return `<button type="button" class="st ${cls}" data-n="${esc(n)}" aria-label="${esc(n)}">${esc(lab)}${bd?`<span class="badge">${bd}</span>`:''}${stageOf(n)>=4?`<span class="esc">${stageOf(n)}</span>`:''}</button>`}
+function editor(){let rows=[1,2,3,4],cols=[1,2,3,4],sides=['L','R'];if(L.flip){rows=rows.reverse();cols=cols.reverse();sides=['R','L']}
+ const sk=seatSel&&seatSel.key;
+ const half=s=>`<div class="half">${rows.map(r=>cols.map(c=>{const k=s+r+c,n=L.seats[k]&&L.names.includes(L.seats[k])?L.seats[k]:'';const lab=n&&window.innerWidth<560&&n.length>6?short(n):n;
+  return `<button type="button" class="st${n?'':' empty'}${sk===k?' sel':''}" data-seat="${k}" data-sn="${esc(n)}" aria-label="${n?esc(n):'freier Platz'}">${esc(lab)}</button>`}).join('')).join('')}</div>`;
+ const seated=new Set(Object.values(L.seats)),rest=L.names.filter(n=>!seated.has(n)).sort((a,b)=>a.localeCompare(b,'de'));
+ return `<div class="tools"><span class="mute">Ziehen oder antippen und dann das Ziel antippen. Ein besetzter Platz wird getauscht.</span><button type="button" class="primary" id="seatdone">Fertig</button></div>
+ <div class="room edit">${L.flip?'':'<div class="board">Tafel</div>'}${half(sides[0])}<div></div>${half(sides[1])}${L.flip?'<div class="board" style="margin-top:6px">Tafel</div>':''}</div>
+ <h3 class="mute" style="margin:14px 0 6px;font:600 14px Barlow">Ohne Sitzplatz – hierher ziehen zum Entfernen</h3><div class="list pool edit" id="pool" data-seat="pool" data-sn="">${rest.map(n=>`<button type="button" class="st${sk==='pool'&&seatSel.n===n?' sel':''}" data-seat="pool" data-sn="${esc(n)}">${esc(n)}</button>`).join('')||'<span class="mute" style="padding:8px">Alle haben einen Platz.</span>'}</div>`}
+function grid(){if(seatEdit)return editor();const seated=new Set(Object.values(L.seats));
+ if(L.view==='raum'&&seated.size){let rows=[1,2,3,4],cols=[1,2,3,4],sides=['L','R'];if(L.flip){rows=rows.reverse();cols=cols.reverse();sides=['R','L']}
+  const half=s=>`<div class="half">${rows.map(r=>cols.map(c=>{const n=L.seats[s+r+c];return n&&L.names.includes(n)?cell(n,true):'<button type="button" class="st empty" disabled aria-hidden="true"></button>'}).join('')).join('')}</div>`;
+  const rest=L.names.filter(n=>!seated.has(n));
+  return `<div class="room">${L.flip?'':'<div class="board">Tafel</div>'}${half(sides[0])}<div></div>${half(sides[1])}${L.flip?'<div class="board" style="margin-top:6px">Tafel</div>':''}</div>${rest.length?`<h3 class="mute" style="margin:14px 0 6px;font:600 14px Barlow">Ohne Sitzplatz</h3><div class="list">${rest.map(cell).join('')}</div>`:''}`}
+ return `<div class="list">${L.names.slice().sort((a,b)=>a.localeCompare(b,'de')).map(cell).join('')}</div>`}
+function stunde(){
+ if(!L.names.length)return `<section class="card"><h2>Klassenliste fehlt</h2><p>Lade einmal deine Start- oder Sicherungsdatei (Mehr → Sicherung → Wiederherstellen) oder trag die Namen von Hand ein. Sie bleiben nur auf diesem Gerät.</p><div class="row"><button type="button" class="primary" data-goto="mehr">Zu „Mehr“</button></div></section>`;
+ let out='';
+ if(!L.lesson){
+  if(L.summary){const s=L.summary,td=L.todos.filter(t=>!t.done&&t.t>=s.start);
+   out+=`<section class="card"><h2>Letzte Stunde</h2><p class="mute">${esc(FACH[s.fach]||'')} · ${esc(fmt(s.start))}–${esc(s.end.slice(11,16))} · ${s.count} Einträge${s.p!=null?` · Konto +${s.p}`:''}</p>${!FS?`<div class="row"><button type="button" id="savefile">${SHARE?'In Dateien sichern':'Sicherung herunterladen'}</button></div>`:''}${td.length?`<h3>Noch zu erledigen</h3>${td.map(t=>`<div class="chip">${esc(t.n)}: ${esc(t.txt)}</div>`).join('')}<div class="row"><button type="button" class="primary" data-goto="aufgaben">Zu den Aufgaben</button><button type="button" id="dismiss">Schließen</button></div>`:`<p>Keine offenen Aufgaben.</p><div class="row"><button type="button" id="dismiss">Schließen</button></div>`}</section>`}
+  out+=`<section class="card"><h2>Stunde starten</h2><p class="mute">Setzt die Stufen zurück. Material, Hausaufgaben und Lob zählen weiter.</p><div class="start"><button type="button" class="primary" data-startf="E">Englisch</button><button type="button" class="primary" data-startf="PB">PB</button></div></section>`;
+  if(seatEdit)return `<section class="card"><h2>Sitzplan bearbeiten</h2>${editor()}</section>`;
+  out+=`<section class="card"><h2>Sitzplan</h2><p class="mute">${Object.keys(L.seats).length?'Plätze per Ziehen oder Antippen ändern.':'Noch kein Sitzplan. Leg ihn per Ziehen an oder füg ihn unter „Mehr“ ein.'}</p><div class="row"><button type="button" id="seatedit">Sitzplan bearbeiten</button></div></section>`;
+  return out}
+ if(seatEdit)return grid();
+ const help={regel:'Name antippen, dann den Verstoß wählen.',mat:'Wer kein vollständiges Material hat: antippen.',ha:'Wer keine Hausaufgabe hat: antippen.',lob:'Wer positiv auffällt: antippen.'}[L.mode];
+ return `${L.lesson.check?`<div class="note checkbar"><span><b>Materialcheck:</b> Buch, Hefter, Federmappe? Wer etwas nicht hat: antippen.</span><button type="button" class="primary" id="checkdone">Fertig</button></div>`:''}<div class="modes"><div class="seg">${MODES.map(([k,l])=>`<button type="button" class="m-${k}${L.mode===k?' on':''}" data-mode="${k}">${l}</button>`).join('')}</div></div>
+ <div class="tools"><span class="mute">${help}</span><span style="display:flex;gap:6px">${Object.keys(L.seats).length?`<button type="button" id="toggleview">${L.view==='raum'?'Liste':'Raum'}</button>`:''}<button type="button" id="seatedit">Umsetzen</button></span></div>${grid()}
+ <div class="row"><button type="button" id="undolast" ${L.log.some(e=>e.t>=L.lesson.start)?'':'disabled'}>Letzten Eintrag löschen</button></div>`}
+
+function aufgaben(){const o=openTodos().slice().reverse(),d=L.todos.filter(t=>t.done).slice().reverse();
+ const item=(t,done)=>`<div class="todo"><div class="tx"><b>${esc(t.n)}</b>${esc(t.txt)}<div class="mute">${esc(fmt(t.t))}</div></div><div class="acts">${t.mail&&!done?`<button type="button" data-copymail="${esc(t.id)}">Text kopieren</button>`:''}<button type="button" data-done="${esc(t.id)}" class="${done?'':'primary'}">${done?'Wieder öffnen':'Erledigt'}</button></div></div>`;
+ return `<section class="card"><h2>Offen (${o.length})</h2>${o.length?o.map(t=>item(t,false)).join(''):'<p class="mute">Nichts offen.</p>'}</section>
+ ${d.length?`<section class="card"><details><summary>Erledigt (${d.length})</summary><div>${d.slice(0,40).map(t=>item(t,true)).join('')}<div class="row"><button type="button" id="cleardone" class="danger">${armed==='cleardone'?'Wirklich entfernen?':'Erledigte entfernen'}</button></div></div></details></section>`:''}`}
+
+function klasse(){
+ if(!L.names.length)return `<section class="card"><p>Noch keine Klassenliste.</p><div class="row"><button type="button" class="primary" data-goto="mehr">Zur Klassenliste</button></div></section>`;
+ if(detail&&L.names.includes(detail))return schueler(detail);
+ const kv=`<div class="seg" style="grid-template-columns:1fr 1fr;margin-bottom:12px"><button type="button" data-kview="s" class="${kview==='s'?'on':''}">Schüler</button><button type="button" data-kview="l" class="${kview==='l'?'on':''}">Stunden</button></div>`;
+ if(kview==='l')return kv+stundenView();
+ const rows=L.names.slice().sort((a,b)=>a.localeCompare(b,'de')).map(n=>{const kb=kbOf(n).length,sg=stageOf(n),r=cC(n,'regel'),h=cK(n,'Handy'),m=cK(n,'Material'),a=cK(n,'Hausaufgabe'),lb=cK(n,'Lob'),k=L.lesson?lvl(n):0;
+  return `<tr><td><button type="button" class="linkbtn" data-detail="${esc(n)}">${esc(n)}</button></td>${L.lesson?`<td>${k||'–'}</td>`:''}<td class="${kb?'warn':''}">${kb||'–'}</td><td class="${sg?'warn':''}">${sg||'–'}</td><td>${r||'–'}</td><td class="${h>=2?'warn':''}">${h||'–'}</td><td class="${m>=3?'warn':''}">${m||'–'}</td><td class="${a>=3?'warn':''}">${a||'–'}</td><td class="${lb?'ok':''}">${lb||'–'}</td></tr>`}).join('');
+ return kv+`<section class="card"><h2>Übersicht</h2><p class="mute">${L.from?`Gezählt ab ${esc(fmtD(L.from))}.`:'Gezählt seit Beginn der Liste.'} KB = Klassenbucheinträge (immer vollständig). Stufe = Stufe 4/5. Rot: Schwelle erreicht. Name antippen für Details.</p><div class="scroll"><table><tr><th>Name</th>${L.lesson?'<th>Heute</th>':''}<th>KB</th><th>Stufe</th><th>Regeln</th><th>Handy</th><th>Mat.</th><th>HA</th><th>Lob</th></tr>${rows}</table></div></section>`}
+function schueler(n){const es=L.log.filter(e=>e.n===n&&inR(e)).slice().reverse(),notes=(L.notes[n]||[]).slice().reverse();
+ const chip=(l,v,w)=>`<span class="chip${w?' w':''}">${l}: ${v}</span>`;
+ return `<div class="row" style="margin:0 0 10px"><button type="button" id="back">← Übersicht</button></div>
+ <section class="card"><h2>${esc(n)}</h2>${chip('Regeln',cC(n,'regel'))}${chip('Handy',cK(n,'Handy'),cK(n,'Handy')>=2)}${chip('Material',cK(n,'Material'),cK(n,'Material')>=3)}${chip('HA',cK(n,'Hausaufgabe'),cK(n,'Hausaufgabe')>=3)}${chip('Lob',cK(n,'Lob'))}
+ ${(()=>{const E=L.esc[n]||{stage:0,hist:[]},kb=kbOf(n).slice().reverse();return `<h3>Klassenbucheinträge (${kb.length}) · ${E.stage?'Stufe '+E.stage:'keine Stufe 4/5'}</h3>${kb.length?`<table>${kb.map(x=>`<tr><td>${esc(fmtD(x.t))}</td><td>${esc(x.why)}</td></tr>`).join('')}</table>`:'<p class="mute">Keine.</p>'}${E.hist.length?`<p class="mute" style="margin-top:8px">${E.hist.map(h=>`${esc(fmtD(h.t))}: ${h.stage?'Stufe '+h.stage:'zurückgesetzt'} (${esc(h.why)})`).join('<br>')}</p>`:''}<div class="row">${E.stage<4?`<button type="button" data-setstage="4" data-sn="${esc(n)}">Stufe 4 setzen</button>`:''}${E.stage===4?`<button type="button" data-setstage="5" data-sn="${esc(n)}">Stufe 5 setzen</button>`:''}${E.stage?`<button type="button" data-setstage="0" data-sn="${esc(n)}" class="${armed==='st'+n?'danger':''}">${armed==='st'+n?'Wirklich zurücksetzen?':'Besserung: zurücksetzen'}</button>`:''}</div>`})()}
+ <div class="row"><button type="button" data-addlob="${esc(n)}">+ Lob</button><button type="button" data-copysum="${esc(n)}">Für Elterngespräch kopieren</button></div></section>
+ <section class="card"><h2>Notizen</h2><textarea id="note" placeholder="z. B. Gespräch nach der Stunde geführt, Vereinbarung …" style="min-height:90px"></textarea><div class="row"><button type="button" class="primary" data-addnote="${esc(n)}">Notiz speichern</button></div>
+ ${notes.map(x=>`<div class="todo"><div class="tx"><div class="mute">${esc(fmt(x.t))}</div>${esc(x.txt)}</div><div class="acts"><button type="button" data-delnote="${esc(x.t)}" class="${armed==='n'+x.t?'danger':''}">${armed==='n'+x.t?'Löschen?':'Entfernen'}</button></div></div>`).join('')}</section>
+ <section class="card"><h2>Verlauf nach Stunden</h2>${es.length?`<table>${grouped(es).map(g=>`<tr class="grp"><td colspan="3">${esc(g.title)}</td></tr>${g.items.map(e=>`<tr><td>${esc(e.t.slice(11,16))}</td><td>${esc(LABEL[e.k]||e.k)}</td><td><button type="button" class="${armed==='e'+e.id?'danger':''}" data-delentry="${esc(e.id)}">${armed==='e'+e.id?'Löschen?':'×'}</button></td></tr>`).join('')}`).join('')}</table>`:'<p class="mute">Keine Einträge.</p>'}</section>`}
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const wday=t=>{const[y,m,d]=t.slice(0,10).split('-').map(Number);return WD[new Date(y,m-1,d).getDay()]};
+function lessonOf(t){let best=null;for(const x of L.lessons)if(x.start<=t&&(!x.end||t<=x.end)&&(!best||x.start>best.start))best=x;return best}
+function ltitle(x){return `${wday(x.start)} ${fmtD(x.start).slice(0,6)} · ${FACH[x.fach]||x.fach||''} · ${x.start.slice(11,16)}–${x.end?x.end.slice(11,16):'läuft'}`}
+function grouped(es){const out=[],idx={};es.forEach(e=>{const l=lessonOf(e.t),k=l?l.start:'d'+e.t.slice(0,10)+(e.c||'');if(!idx[k]){idx[k]={title:l?ltitle(l):`${wday(e.t)} ${fmtD(e.t).slice(0,6)}${e.c?' · '+(FACH[e.c]||e.c):''} · Stundenzeit nicht erfasst`,items:[]};out.push(idx[k])}idx[k].items.push(e)});return out}
+function stundenView(){
+ if(lessonSel){const x=L.lessons.find(y=>y.start===lessonSel);if(x){const es=L.log.filter(e=>lessonOf(e.t)===x),kb=L.kb.filter(k=>lessonOf(k.t)===x),by={};es.forEach(e=>{(by[e.n]=by[e.n]||[]).push(e)});
+  return `<div class="row" style="margin:0 0 10px"><button type="button" id="lback">← Alle Stunden</button></div><section class="card"><h2>${esc(ltitle(x))}</h2><p class="mute">${es.length} Einträge${x.p!=null?` · Konto +${x.p}`:''}${kb.length?` · ${kb.length} Klassenbucheintr${kb.length===1?'ag':'äge'}`:''}</p>
+  ${es.length?`<table><tr><th>Name</th><th>Einträge</th></tr>${Object.keys(by).sort((a,b)=>a.localeCompare(b,'de')).map(n=>`<tr><td><button type="button" class="linkbtn" data-detail="${esc(n)}">${esc(n)}</button></td><td>${by[n].map(e=>`${esc(e.t.slice(11,16))} ${esc(SHORT[e.k]||e.k)}`).join('<br>')}</td></tr>`).join('')}</table>`:'<p class="mute">Keine Einträge in dieser Stunde.</p>'}</section>`}}
+ const ls=L.lessons.slice().reverse();
+ return `<section class="card"><h2>Stunden</h2>${ls.length?`<table><tr><th>Stunde</th><th>Einträge</th><th>Konto</th></tr>${ls.map(x=>{const c=L.log.filter(e=>lessonOf(e.t)===x).length;return `<tr><td><button type="button" class="linkbtn" data-lesson="${esc(x.start)}">${esc(ltitle(x))}</button></td><td>${c||'–'}</td><td>${x.p!=null?'+'+x.p:'–'}</td></tr>`}).join('')}</table>`:'<p class="mute">Noch keine Stunde aufgezeichnet. Stunden werden ab jetzt mit „Stunde starten“ gespeichert.</p>'}</section>`}
+function summaryText(n){const es=L.log.filter(e=>e.n===n&&inR(e));
+ const by={};es.forEach(e=>{(by[e.k]=by[e.k]||[]).push(fmtD(e.t))});
+ const kb=kbOf(n),E=L.esc[n];return `${n} – Übersicht${L.from?' ab '+fmtD(L.from):''} (Stand ${fmtD(now())})\n\nKlassenbucheinträge: ${kb.length}${kb.length?' ('+kb.map(x=>fmtD(x.t)+': '+x.why).join('; ')+')':''}${E&&E.stage?'\nStufe '+E.stage+' seit '+fmtD(E.hist[E.hist.length-1].t):''}\n\n`+Object.keys(by).map(k=>`${LABEL[k]||k}: ${by[k].length}× (${[...new Set(by[k])].join(', ')})`).join('\n')}
+
+function bar(){const t=total(),g=Math.max(1,+S.goal||16),m=+S.mid||10;
+ return `<div class="bar"><i style="width:${Math.min(100,t/g*100)}%"></i><span class="mark" style="left:${Math.min(100,m/g*100)}%"><b>${m}: Ziel wählen</b></span><span class="mark end" style="left:calc(100% - 2px)"><b>${g}: Wandertag</b></span></div>`}
+function konto(){const t=total(),c=S.cur;
+ return `<section class="card"><div class="total"><span class="big">${t}</span><span>von ${esc(S.goal)} Punkten</span></div>${bar()}
+ <p class="mute">${t>=S.goal?'Ziel erreicht – Wandertag gemeinsam planen.':t>=S.mid?'Zwischenziel erreicht – die Klasse wählt das Ziel aus drei Vorschlägen.':`Noch ${S.mid-t} Punkte bis zur Zielwahl.`}</p><div class="row"><button type="button" class="primary" id="beam">Beamer-Ansicht</button></div></section>
+ <section class="card"><h2>Ampel</h2><p class="mute">Zeigt der Klasse, wie viele Punkte es gerade gäbe. Wird mit der Beamer-Ansicht synchronisiert.</p><div class="lights">${[2,1,0].map(p=>`<button type="button" class="${LAB[p][0]}${c===p?' on':''}" data-amp="${p}">${LAB[p][1]}</button>`).join('')}</div>
+ <p class="mute" style="margin-top:10px">Punkte vergibst du am Ende der Stunde unter „Stunde → Beenden“. Ohne Stundenmodus:</p><div class="row"><button type="button" id="manual" ${c==null?'disabled':''}>Block ohne Stundenmodus abschließen${c==null?'':` · +${c}`}</button></div></section>
+ <section class="card"><h2>Verlauf</h2>${S.log.length?`<ol class="hist">${S.log.slice().reverse().slice(0,40).map(e=>`<li><span>${esc(fmt(e.t))} · ${esc(FACH[e.c]||e.c||'')}</span><span class="dots">${'●'.repeat(+e.p)}${'○'.repeat(2-e.p)}</span></li>`).join('')}</ol><div class="row"><button type="button" id="undo" class="${armed==='undo'?'danger':''}">${armed==='undo'?'Wirklich letzten Block löschen?':'Letzten Block rückgängig'}</button></div>`:'<p class="mute">Noch keine Blöcke.</p>'}</section>
+ <section class="card"><details><summary>Ziele ändern</summary><div><label class="f">Zwischenziel (Zielwahl)<input type="number" min="1" id="mid" value="${esc(S.mid)}"></label><label class="f">Ziel (Wandertag)<input type="number" min="1" id="goal" value="${esc(S.goal)}"></label><button type="button" id="saveset">Übernehmen</button></div></details></section>`}
+function beamer(){const t=total(),c=S.cur;return `<div class="beam"><button type="button" data-goto="konto">Schließen</button><div class="amp"><i class="${c===0?'lr':''}"></i><i class="${c===1?'ly':''}"></i><i class="${c===2?'lg':''}"></i></div><div><div class="lab">Vertrauenskonto 9e</div><div class="big">${t} / ${esc(S.goal)}</div>${bar()}</div></div>`}
+
+function spick(){return `<table><tr><th>Stufe</th><th>Wann</th><th>Was passiert</th></tr><tr><td>1</td><td>1. Verstoß</td><td>Ermahnen, notieren</td></tr><tr><td>2</td><td>2. Verstoß</td><td>Gespräch nach der Stunde, ggf. allein sitzen</td></tr><tr><td>3</td><td>3. oder schwerer Verstoß</td><td>Klassenbuch + Eltern</td></tr><tr><td>4</td><td>mehrere Einträge</td><td>Elterngespräch + Vereinbarung</td></tr><tr><td>5</td><td>keine Besserung</td><td>Klassenkonferenz</td></tr></table>
+<h3>Sonderfälle</h3><ul class="say"><li><b>Werfen:</b> sofort Stufe 2, schwer: 3. Aufheben, entschuldigen.</li><li><b>Handy:</b> bis Stundenende einsammeln; 2. Mal: Sekretariat, Eltern holen ab.</li><li><b>Andere Fächer:</b> Material einsammeln, zu Hause nachholen.</li><li><b>HA / Material:</b> 3. Mal: Eintrag + Eltern. HA bis zur nächsten Stunde nachholen, sonst Note 6.</li><li><b>Spind:</b> nach Stundenbeginn kein Spindgang. Bücher werden nicht geteilt.</li></ul>
+<h3>Standardsätze</h3><ul class="say"><li><b>Verhandeln:</b> „Ich habe gesehen, was ich gesehen habe. Sprich mich nach der Stunde an.“</li><li><b>„Bro“ / „Diggah“:</b> „So sprichst du nicht mit mir. Sag es noch einmal anders.“</li><li><b>„Immer ich“:</b> „Es geht gerade um dich. Nach der Stunde können wir reden.“</li><li><b>Spindfrage:</b> „Nein. Das klären wir am Ende der Stunde.“</li><li><b>Lärmmesser:</b> 1. Hand heben, warten, „Danke.“ – 3. „Diese Phase geht in Einzelarbeit weiter.“</li></ul>`}
+function mehr(){const seatedN=new Set(Object.values(L.seats).filter(n=>L.names.includes(n))).size;
+ return `<div class="note">Die Daten liegen lokal in diesem Browser und zusätzlich in deiner Sicherungsdatei (unten unter „Sicherung“).</div>
+ <section class="card"><details open><summary>Spickzettel</summary><div>${spick()}</div></details></section>
+ <section class="card"><details ${!L.names.length||editNames?'open':''}><summary>Klassenliste (${L.names.length})</summary><div><p class="mute">Ein Name pro Zeile. Vornamen reichen.</p><textarea id="nl" autocomplete="off" spellcheck="false">${esc(L.names.join('\n'))}</textarea><div class="row"><button type="button" class="primary" id="savenames">Speichern</button></div></div></details>
+ <details><summary>Sitzplan (${seatedN} mit Platz)</summary><div><p class="mute">In deiner Sitzplan-Seite auf „Als Text kopieren“ tippen und hier einfügen.</p><textarea id="seattext" placeholder="Reihe 1:  Name, –, –, Name   |   Name, …" style="min-height:110px"></textarea><div class="row"><button type="button" class="primary" id="saveseats">Sitzplan übernehmen</button>${seatedN?'<button type="button" id="clearseats">Sitzplan entfernen</button>':''}</div>
+ <div class="row"><button type="button" id="seatedit2">Im Raum bearbeiten</button>${seatedN?'<button type="button" id="copyseats">Als Text kopieren</button>':''}</div><div class="row"><span class="mute">Ansicht:</span><button type="button" data-flip="0" class="${L.flip?'':'primary'}">Tafel oben</button><button type="button" data-flip="1" class="${L.flip?'primary':''}">Tafel unten (Lehrersicht)</button></div></div></details>
+ <details><summary>Erinnerungen</summary><div><p class="mute">Beim Start einer Stunde zuerst den Materialcheck anzeigen. Danach geht es mit „Fertig“ zu den Regeln.</p><button type="button" id="togglecheck" class="${L.cfg.matCheck===false?'':'primary'}">Materialcheck-Erinnerung: ${L.cfg.matCheck===false?'aus':'an'}</button></div></details>
+ <details><summary>Stufe 4 und 5</summary><div><p class="mute">Klassenbucheinträge werden nie zurückgesetzt, auch nicht durch „Stunde beenden“, den Zählzeitraum oder „Erledigte entfernen“. Nur „Rückgängig“ bei einem Fehleintrag entfernt sie wieder.</p><label class="f">Stufe 4 ab … Klassenbucheinträgen<input type="number" min="1" id="s4n" value="${esc(L.cfg.s4n)}"></label><label class="f">… innerhalb von … Tagen<input type="number" min="1" id="s4d" value="${esc(L.cfg.s4d)}"></label><p class="mute">Stufe 5 wird vorgeschlagen, wenn nach Stufe 4 ein weiterer Klassenbucheintrag dazukommt.</p><button type="button" id="savecfg">Übernehmen</button></div></details>
+ <details><summary>Zählzeitraum</summary><div><p class="mute">Ab wann Material, Hausaufgaben und Handy gezählt werden, z. B. ab Halbjahresbeginn. Ältere Einträge und alle Klassenbucheinträge bleiben erhalten.</p><label class="f">Zählen ab<input type="date" id="from" value="${esc(L.from.slice(0,10))}"></label><div class="row"><button type="button" id="savefrom">Übernehmen</button>${L.from?'<button type="button" id="clearfrom">Alles zählen</button>':''}</div></div></details></section>
+ <section class="card"><details ${loadOffer||!bh?'open':''}><summary>Sicherung</summary><div>${backupBox()}
+ <h3>Aus Datei wiederherstellen</h3><p class="mute">Lädt eine beliebige Sicherungsdatei und ersetzt nach Bestätigung die Daten dieses Browsers. Ältere, verschlüsselte Sicherungen werden ebenfalls erkannt (dann mit Passwort).</p><input type="file" id="restorefile" accept=".json,application/json"><div class="row"><button type="button" id="restore" class="${armed==='restore'?'danger':''}">${armed==='restore'?'Wirklich alles ersetzen?':'Wiederherstellen'}</button></div></div></details>
+ <details><summary>Alles löschen</summary><div><p class="mute">Löscht alle Daten auf diesem Gerät, einschließlich Vertrauenskonto.</p><button type="button" id="wipe" class="danger">${armed==='wipe'?'Wirklich alles löschen?':'Alles löschen'}</button></div></details></section>`}
+
+function backupBox(){const last=binfo.t?` · zuletzt gesichert ${esc(fmt(binfo.t))} Uhr`:'';
+ if(SHARE)return `<p class="mute">Deine Einträge bleiben in der App gespeichert. Die Sicherungsdatei ist für den Notfall (neues Handy, App gelöscht): Tippe auf „In Dateien sichern“, wähle im Teilen-Menü <b>„In Dateien sichern“</b> und deinen OneDrive-Ordner. Liegt dort schon eine Sicherung, tippe auf <b>„Ersetzen“</b>. ${binfo.t?`Zuletzt gesichert: ${esc(fmt(binfo.t))} Uhr.`:'<b>Noch keine Sicherung.</b>'}</p><div class="row"><button type="button" class="primary" id="savefile">In Dateien sichern</button></div>`;
+ if(!FS)return `<p class="mute">Dieser Browser kann keine Datei überschreiben und sie beim Start nicht automatisch laden – das geht nur in <b>Chrome oder Edge</b> am Computer. Hier wird die Sicherung als Download gespeichert${last}.</p><div class="row"><button type="button" class="primary" id="savefile">Sicherung herunterladen</button></div>`;
+ if(!bh)return `<p class="mute">Lege einmal fest, wo die Sicherungsdatei liegen soll, z. B. im Ordner der App. Danach gilt: Jede Sicherung überschreibt diese Datei, beim Beenden einer Stunde wird automatisch gesichert, und beim Öffnen der App wird die Datei automatisch geladen.</p><div class="row"><button type="button" class="primary" id="savefile">Sicherungsdatei festlegen</button><button type="button" id="openfile">Vorhandene Sicherung verwenden</button></div>`;
+ return `<p class="mute">Sicherungsdatei: <b>${esc(bh.name)}</b>${last}. Jede Sicherung überschreibt diese Datei; beim Beenden einer Stunde wird automatisch gesichert, beim Öffnen der App wird sie geladen.</p><div class="row"><button type="button" class="primary" id="savefile">Jetzt sichern</button><button type="button" id="choosefile">Andere Datei festlegen</button></div>`}
+function loadBanner(){return loadOffer&&bh?`<div class="note">Letzte Sicherung „${esc(bh.name)}“ laden?<div class="row"><button type="button" class="primary" id="loadbackup">Laden</button><button type="button" id="skipload">Nicht jetzt</button></div></div>`:''}
+function passwordSheet(){return `<div class="scrim" data-pw-cancel="1"></div><div class="sheet" role="dialog" aria-label="Sicherungspasswort"><h2>Verschlüsselte Sicherung öffnen</h2><p class="mute">Diese ältere Sicherung ist mit einem Passwort geschützt.</p><label class="f">Passwort<input type="password" id="pw1" autocomplete="new-password"></label>${pwMode==='backup'?'<label class="f">Passwort wiederholen<input type="password" id="pw2" autocomplete="new-password"></label>':''}<div class="row"><button type="button" class="primary" id="pwconfirm">${pwMode==='backup'?'Sichern':'Entschlüsseln'}</button><button type="button" data-pw-cancel="1">Abbrechen</button></div></div>`}
+function endSheet(){const c=S.cur;return `<div class="scrim" data-close="1"></div><div class="sheet" role="dialog" aria-label="Stunde beenden"><h2>Wie lief der Block?</h2><p class="mute">Punkte fürs Vertrauenskonto.</p><div class="rate">${[2,1,0].map(p=>`<button type="button" class="${LAB[p][0]}${c===p?' on':''}" data-rate="${p}">${LAB[p][1]}<small>${LAB[p][2]}</small></button>`).join('')}</div><div class="row"><button type="button" data-rate="none">Ohne Punkte beenden</button><button type="button" data-close="1">Abbrechen</button></div></div>`}
+function ruleSheet(n){const k=lvl(n);return `<div class="scrim" data-close="1"></div><div class="sheet" role="dialog" aria-label="Verstoß wählen"><h2>${esc(n)}</h2><p class="mute">${k?STUFE[k]:'Noch nichts in dieser Stunde'}${stageOf(n)>=4?` · langfristig Stufe ${stageOf(n)}`:''} · ${kbOf(n).length} Klassenbucheinträge</p><div class="grid">${RULES.map(([r])=>`<button type="button" data-rule="${esc(r)}">${esc(SHORT[r]||r)}</button>`).join('')}</div><div class="row"><button type="button" data-close="1" style="flex:1">Abbrechen</button></div></div>`}
+
+function render(){const v=view();
+ if(v==='beamer'){app.innerHTML=beamer();return}
+ const body={stunde,aufgaben,klasse,konto,mehr}[v]||stunde;
+ if(sheet){const t=document.querySelector('.toast');if(t)t.classList.remove('show')}
+ app.innerHTML=header(v)+`<main>${loadBanner()}${body()}</main>`+nav(v)+(sheet?(sheet.type==='end'?endSheet():ruleSheet(sheet.n)):'')+(pwMode?passwordSheet():'')}
+window.addEventListener('hashchange',()=>{const v=view();if(v!=='stunde'){seatEdit=false;seatSel=null}if(v!=='beamer'&&L.tab!==v){L.tab=v;saveL()}sheet=null;armed=null;render();window.scrollTo(0,0)});
+
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok||'Kopiert')}catch(e){toast('Kopieren nicht möglich')}}
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pass,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function decryptBackup(txt,pass){const o=JSON.parse(txt);if(o.app!=='klassenfuehrung-9e-encrypted'||o.version!==1)throw Error('format');const key=await derive(pass,un64(o.salt));const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(o.iv)},key,un64(o.data));const v=JSON.parse(new TextDecoder().decode(plain));if(!v.data||!Array.isArray(v.data.names)||!Array.isArray(v.data.log))throw Error('data');return v}
+function downloadFile(name,text){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function restoreFrom(v,msg){L=migrate(v.data);S=v.trust||L.trust||{goal:16,mid:10,cur:null,log:[]};L.trust=S;lastCore=coreOf();saveL();render();toast(msg||`Wiederhergestellt: ${L.names.length} Namen, ${L.log.length} Einträge`)}
+/* ---------- Sicherungsdatei: feste Datei, wird überschrieben und beim Start geladen ---------- */
+const BKEY='strichliste-9e-backupinfo',BNAME='klassenfuehrung-9e-sicherung.json',FS=typeof window.showSaveFilePicker==='function'&&typeof indexedDB!=='undefined';
+const SHARE=!FS&&typeof navigator.canShare==='function'&&(()=>{try{return navigator.canShare({files:[new File(['{}'],'t.json',{type:'application/json'})]})}catch(e){return false}})();
+let bh=null,loadOffer=false,binfo={};try{binfo=JSON.parse(localStorage.getItem(BKEY))||{}}catch(e){}
+function idb(mode,fn){return new Promise((res,rej)=>{const r=indexedDB.open('klassenfuehrung-9e',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onerror=()=>rej(r.error);r.onsuccess=()=>{const db=r.result,tx=db.transaction('h',mode),q=fn(tx.objectStore('h'));tx.oncomplete=()=>{db.close();res(q&&q.result)};tx.onerror=()=>{db.close();rej(tx.error)}}})}
+const getH=()=>idb('readonly',st=>st.get('backup')),putH=h=>idb('readwrite',st=>st.put(h,'backup'));
+const plainBackup=()=>{L.trust=S;return JSON.stringify({app:'klassenfuehrung-9e',version:2,exported:now(),data:L,trust:S})};
+function noteBackup(name){binfo={name,t:now()};try{localStorage.setItem(BKEY,JSON.stringify(binfo))}catch(e){}}
+async function perm(h,ask){const o={mode:'readwrite'};try{if(await h.queryPermission(o)==='granted')return true}catch(e){}return ask?(await h.requestPermission(o))==='granted':false}
+async function writeTo(h){const w=await h.createWritable();await w.write(plainBackup());await w.close();noteBackup(h.name)}
+async function setHandle(h){bh=h;loadOffer=false;try{await putH(h)}catch(e){}}
+async function chooseFile(){const h=await window.showSaveFilePicker({suggestedName:BNAME,startIn:'documents',types:[{description:'Sicherung Klassenführung 9e',accept:{'application/json':['.json']}}]});await setHandle(h);await writeTo(h);return true}
+async function backupNow(ask){/* ask = durch Tippen ausgelöst (darf Dialoge zeigen) */
+ if(!FS){if(!ask)return false;if(SHARE){await navigator.share({files:[new File([plainBackup()],BNAME,{type:'application/json'})]});noteBackup('Dateien-App');return true}downloadFile(BNAME,plainBackup());noteBackup(BNAME+' (Download)');return true}
+ if(!bh){if(!ask)return false;return chooseFile()}
+ if(!(await perm(bh,ask)))return false;await writeTo(bh);return true}
+function backupErr(err){if(err&&err.name==='AbortError')return;if(err&&err.name==='NotFoundError'){toast('Sicherungsdatei nicht gefunden – bitte unter Mehr → Sicherung neu festlegen');return}toast('Sicherung fehlgeschlagen – Mehr → Sicherung prüfen')}
+const hasData=()=>L.log.length||L.todos.length||L.lessons.length||S.log.length||Object.keys(L.notes).length;
+async function loadLatest(ask){if(!bh)return;try{if(!(await perm(bh,ask))){loadOffer=true;render();return}loadOffer=false;
+ const f=await bh.getFile();if(!f.size){render();return}const v=JSON.parse(await f.text());
+ if(v.app!=='klassenfuehrung-9e'||!v.data||!Array.isArray(v.data.names)||!Array.isArray(v.data.log))throw Error('format');
+ const fileT=+v.data.savedAt||0;
+ if(hasData()&&L.savedAt>=fileT){render();if(ask)toast(L.savedAt>fileT?'Die Daten in diesem Browser sind neuer als die Sicherung – nichts ersetzt':'Sicherung ist bereits auf dem aktuellen Stand');return}
+ restoreFrom(v,`Letzte Sicherung geladen (Stand ${fmt(v.exported)} Uhr)`)}
+ catch(e){loadOffer=false;render();if(e&&e.name==='NotFoundError')toast('Sicherungsdatei nicht gefunden – bitte unter Mehr → Sicherung neu festlegen');else toast('Letzte Sicherung konnte nicht geladen werden')}}
+function parseSeats(txt){const seats={},names=[];txt.split('\n').forEach(line=>{const m=line.match(/Reihe\s*(\d)\s*:\s*(.*)/i);if(!m)return;const r=+m[1];if(r<1||r>4)return;
+ const [l,rr]=m[2].split('|');[[l,'L'],[rr,'R']].forEach(([part,s])=>{if(!part)return;part.split(',').map(x=>x.trim()).forEach((n,i)=>{if(i<4&&n&&!/^[–—-]+$/.test(n)){seats[s+r+(i+1)]=n;names.push(n)}})})});return {seats,names}}
+
+app.addEventListener('click',async e=>{const b=e.target.closest('button,[data-close]');if(!b)return;const d=b.dataset;
+ if(!['undo','wipe','restore','cleardone'].includes(b.id)&&!d.delentry&&!d.delnote&&d.setstage!=='0')armed=null;
+ if(d.tab){go(d.tab);return}
+ if(d.goto){go(d.goto);return}
+ if(d.close){sheet=null;render();return}
+ if(d.pwCancel){pwMode=null;render();return}
+ if(b.id==='pwconfirm'){const p=document.getElementById('pw1').value;try{restoreFrom(await decryptBackup(pending,p));pending=null;pwMode=null}catch(err){toast('Datei oder Passwort ungültig; Daten wurden nicht geändert')}render();return}
+ if(d.amp!=null){const p=+d.amp;S.cur=S.cur===p?null:p;render();pub();return}
+ if(d.startf){L.lesson={start:now(),fach:d.startf};L.lessons.push({start:L.lesson.start,fach:d.startf,end:null,p:null});if(L.cfg.matCheck!==false){L.lesson.check=1;L.mode='mat'}L.since=L.lesson.start;L.summary=null;saveL();render();return}
+ if(d.kview){kview=d.kview;lessonSel=null;detail=null;render();return}
+ if(d.lesson){lessonSel=d.lesson;render();window.scrollTo(0,0);return}
+ if(b.id==='lback'){lessonSel=null;render();return}
+ if(b.id==='checkdone'){const c=new Set(L.log.filter(x=>x.k==='Material'&&x.t>=L.lesson.start).map(x=>x.n)).size;L.lesson.check=0;L.mode='regel';saveL();render();toast(c?`Materialcheck: ${c} ohne vollständiges Material`:'Materialcheck: alle vollständig');return}
+ if(b.id==='togglecheck'){L.cfg.matCheck=L.cfg.matCheck===false;saveL();render();return}
+ if(b.id==='dismiss'){L.summary=null;saveL();render();return}
+ if(d.mode){L.mode=d.mode;saveL();render();return}
+ if(b.id==='toggleview'){L.view=L.view==='raum'?'liste':'raum';saveL();render();return}
+ if(dragEnd){dragEnd=false;return}
+ if(b.id==='seatedit'||b.id==='seatedit2'){seatEdit=true;seatSel=null;if(view()!=='stunde'){location.hash='stunde'}else render();return}
+ if(b.id==='seatdone'){seatEdit=false;seatSel=null;render();return}
+ if(d.seat!=null){if(!seatSel){if(d.sn){seatSel={key:d.seat,n:d.sn};render()}return}moveSeat(seatSel,{key:d.seat,n:d.sn});return}
+ if(b.id==='copyseats'){copy(seatsText(),'Sitzplan kopiert');return}
+ if(d.setstage!=null){const n=d.sn,st=+d.setstage;if(st===0){if(armed!=='st'+n){armed='st'+n;render();return}armed=null;setStage(n,0,'Besserung festgestellt')}else setStage(n,st,'manuell gesetzt');render();return}
+ if(b.id==='savecfg'){const a=parseInt(document.getElementById('s4n').value,10),dd=parseInt(document.getElementById('s4d').value,10);if(a>0&&dd>0){L.cfg={s4n:a,s4d:dd};saveL();render();toast('Übernommen')}return}
+ if(d.n!=null){if(L.mode==='regel'){sheet={type:'rule',n:d.n};render();return}add(d.n,L.mode==='mat'?'Material':L.mode==='ha'?'Hausaufgabe':'Lob');return}
+ if(d.rule!=null&&sheet){const n=sheet.n;sheet=null;add(n,d.rule);return}
+ if(b.id==='undolast'){const e2=L.log.slice().reverse().find(x=>L.lesson&&x.t>=L.lesson.start);if(e2){removeEntry(e2.id);render();toast(`Gelöscht: ${e2.n} – ${LABEL[e2.k]||e2.k}`)}return}
+ if(b.id==='end'){sheet={type:'end'};render();return}
+ if(d.rate!=null){const p=d.rate==='none'?null:+d.rate,st=L.lesson.start;{const LL=L.lessons.find(x=>x.start===st);if(LL){LL.end=now();LL.p=p}}L.summary={start:st,end:now(),fach:L.lesson.fach,count:L.log.filter(x=>x.t>=st).length,p};
+  if(p!=null)S.log.push({t:now(),p,c:L.lesson.fach});S.cur=null;L.lesson=null;sheet=null;saveL();render();pub();
+  if(FS&&bh)backupNow(true).then(ok=>{render();toast(ok?`Stunde beendet · gesichert in ${binfo.name}`:'Stunde beendet · nicht gesichert (Zugriff auf die Datei nicht erlaubt)')}).catch(err=>{render();backupErr(err)});return}
+ if(d.copymail){const t=L.todos.find(x=>x.id===d.copymail);if(t&&t.mail)copy(`Betreff: ${t.mail.s}\n\n${t.mail.b}`,'Elternnachricht kopiert');return}
+ if(d.done){const t=L.todos.find(x=>x.id===d.done);if(t){t.done=!t.done;saveL();render();if(t.done)toast(`Erledigt: ${t.n}`,()=>{t.done=false;saveL();render()})}return}
+ if(b.id==='cleardone'){if(armed!=='cleardone'){armed='cleardone';render();return}armed=null;L.todos=openTodos();saveL();render();return}
+ if(d.detail){detail=d.detail;render();window.scrollTo(0,0);return}
+ if(b.id==='back'){detail=null;render();return}
+ if(d.addlob){add(d.addlob,'Lob');return}
+ if(d.copysum){copy(summaryText(d.copysum),'Übersicht kopiert');return}
+ if(d.addnote){const t=document.getElementById('note').value.trim();if(!t)return;(L.notes[d.addnote]=L.notes[d.addnote]||[]).push({t:now(),txt:t});saveL();render();toast('Notiz gespeichert');return}
+ if(d.delnote){if(armed!=='n'+d.delnote){armed='n'+d.delnote;render();return}armed=null;L.notes[detail]=(L.notes[detail]||[]).filter(x=>x.t!==d.delnote);saveL();render();return}
+ if(d.delentry){if(armed!=='e'+d.delentry){armed='e'+d.delentry;render();return}armed=null;removeEntry(d.delentry);render();return}
+ if(b.id==='beam'){go('beamer');return}
+ if(b.id==='manual'){if(S.cur==null)return;const p=S.cur;S.log.push({t:now(),p,c:''});S.cur=null;render();pub();toast(`+${p} Punkt${p===1?'':'e'} eingetragen`);return}
+ if(b.id==='undo'){if(armed!=='undo'){armed='undo';render();return}armed=null;S.log.pop();render();pub();return}
+ if(b.id==='saveset'){const g=parseInt(document.getElementById('goal').value,10),m=parseInt(document.getElementById('mid').value,10);if(g>0&&m>0&&m<=g){S.goal=g;S.mid=m;render();pub()}else toast('Zwischenziel muss kleiner als das Ziel sein');return}
+ if(b.id==='savenames'){const ns=[...new Set(document.getElementById('nl').value.split(/\n|,/).map(s=>s.trim()).filter(Boolean))];L.names=ns;Object.keys(L.seats).forEach(k=>{if(!ns.includes(L.seats[k]))delete L.seats[k]});saveL();render();toast(`${ns.length} Namen gespeichert`);return}
+ if(b.id==='saveseats'){const r=parseSeats(document.getElementById('seattext').value);if(!r.names.length){toast('Kein Sitzplan erkannt');return}L.seats=r.seats;const add2=r.names.filter(n=>!L.names.includes(n));L.names=[...L.names,...add2];L.view='raum';saveL();render();toast(`Sitzplan übernommen: ${r.names.length} Plätze${add2.length?`, ${add2.length} Namen ergänzt`:''}`);return}
+ if(b.id==='clearseats'){L.seats={};saveL();render();return}
+ if(d.flip!=null){L.flip=d.flip==='1';saveL();render();return}
+ if(b.id==='savefrom'){const v=document.getElementById('from').value;L.from=v?v+' 00:00:00':'';saveL();render();toast(v?'Zählzeitraum gesetzt':'Alles wird gezählt');return}
+ if(b.id==='clearfrom'){L.from='';saveL();render();return}
+ if(b.id==='savefile'){backupNow(true).then(ok=>{render();if(ok)toast(`Gesichert in ${binfo.name} · ${binfo.t.slice(11,16)} Uhr`)}).catch(err=>{render();backupErr(err)});return}
+ if(b.id==='choosefile'){chooseFile().then(()=>{render();toast(`Gesichert in ${binfo.name} · ${binfo.t.slice(11,16)} Uhr`)}).catch(err=>{render();backupErr(err)});return}
+ if(b.id==='openfile'){window.showOpenFilePicker({startIn:'documents',types:[{description:'Sicherung Klassenführung 9e',accept:{'application/json':['.json']}}]}).then(async([h])=>{await setHandle(h);await loadLatest(true);render()}).catch(err=>{render();backupErr(err)});return}
+ if(b.id==='loadbackup'){loadLatest(true);return}
+ if(b.id==='skipload'){loadOffer=false;render();return}
+ if(b.id==='restore'){if(!pending){toast('Erst eine Sicherungsdatei auswählen');return}if(armed!=='restore'){armed='restore';render();return}armed=null;let o=null;try{o=JSON.parse(pending)}catch(err){}if(o&&o.app==='klassenfuehrung-9e'&&o.data&&Array.isArray(o.data.names)&&Array.isArray(o.data.log)){restoreFrom(o);pending=null;return}if(o&&o.app==='klassenfuehrung-9e-encrypted'){pwMode='restore';render();document.getElementById('pw1').focus();return}toast('Keine gültige Sicherungsdatei');render();return}
+ if(b.id==='wipe'){if(armed!=='wipe'){armed='wipe';render();return}armed=null;L=migrate(null);S={goal:16,mid:10,cur:null,log:[]};try{localStorage.removeItem(LKEY)}catch(err){}render();toast('Alle lokalen Daten gelöscht');return}
+});
+app.addEventListener('change',e=>{if(e.target.id==='restorefile'&&e.target.files&&e.target.files[0])e.target.files[0].text().then(t=>{pending=t;armed=null;toast('Datei geladen – tippe auf „Wiederherstellen“')}).catch(()=>toast('Datei nicht lesbar'))});
+let drag=null;
+app.addEventListener('pointerdown',e=>{if(!seatEdit)return;const s=e.target.closest('.st[data-seat]');if(!s||!s.dataset.sn||e.button>0)return;if(e.pointerType==='mouse')e.preventDefault();try{window.getSelection().removeAllRanges()}catch(x){}document.body.classList.add('dragging');drag={src:{key:s.dataset.seat,n:s.dataset.sn},x:e.clientX,y:e.clientY,g:null,el:s}});
+document.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.g){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.g=drag.el.cloneNode(true);drag.g.classList.add('dragghost');drag.g.classList.remove('sel');document.body.appendChild(drag.g);drag.el.style.opacity=.35}
+ drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';document.querySelectorAll('.hot').forEach(h=>h.classList.remove('hot'));const t=dropTarget(e.clientX,e.clientY);if(t)t.classList.add('hot');e.preventDefault()},{passive:false});
+function dropTarget(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;return el.closest('.room .st[data-seat]')||el.closest('#pool')}
+document.addEventListener('pointerup',e=>{document.body.classList.remove('dragging');if(!drag)return;const d=drag;drag=null;document.querySelectorAll('.hot').forEach(h=>h.classList.remove('hot'));if(!d.g)return;d.g.remove();d.el.style.opacity='';dragEnd=true;setTimeout(()=>{dragEnd=false},350);
+ const t=dropTarget(e.clientX,e.clientY);if(!t){render();return}moveSeat(d.src,t.id==='pool'?{key:'pool',n:''}:{key:t.dataset.seat,n:t.dataset.sn})});
+document.addEventListener('selectstart',e=>{if(seatEdit&&(drag||e.target.closest&&e.target.closest('.edit')))e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(seatEdit)e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(seatEdit&&e.target.closest&&e.target.closest('.edit .st'))e.preventDefault()});
+document.addEventListener('pointercancel',()=>{document.body.classList.remove('dragging');if(drag&&drag.g){drag.g.remove();drag.el.style.opacity=''}drag=null});
+let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(view()==='stunde'&&!sheet)render()},200)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet){sheet=null;render()}});
+saveL();render();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+if(FS)getH().then(h=>{if(h){bh=h;loadLatest(false)}else render()}).catch(()=>{});
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
+</script></body></html>
